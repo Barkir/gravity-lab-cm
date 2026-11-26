@@ -15,7 +15,7 @@
 #else
 #define ON_DEBUG(cmd) 
 #endif
-namespace Repr {
+namespace HUIGOVNO {
 
 
 class RepresentationCache {

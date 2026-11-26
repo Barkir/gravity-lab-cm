@@ -1,29 +1,15 @@
 #pragma once
 
-#include "particle.hpp"
-#include "barrier.hpp"
-#include "chemistry.hpp"
-
-using namespace Chemistry;
-using namespace Graphics;
-namespace Graphics {
-class ScreenObjects;
-}
-namespace Physics {
+namespace HUIENGINE {
 class PhysicsEngine {
-    // TODO: bad, now vector is stored in the physics engine,
-    // of course it needs to be stored outside, but for now I'll leave this one
-    // next step is to write my own vector ???
-    std::vector<ChemistryParticle> particles;
-    std::vector<Barrier> barriers;
-    Chemistry::ChemistryEngine chemistry;
-
-    static constexpr size_t MAX_PARTICLES = 50;
+    const std::vector<Particle>& particles;
 
 public: // constructors
     PhysicsEngine(const std::vector<ChemistryParticle>& particles) : particles(particles) {}
 
 public: // methods
+
+    template<enum Method method>
     void calculateParticles();
     void drawAllParticles(Color clr, Graphics::ScreenObjects& screen) const;
     void drawAllBarriers(Color clr, Graphics::ScreenObjects& screen) const;

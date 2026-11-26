@@ -1,9 +1,7 @@
 #pragma once 
 
 #include <cmath>
-#include <raylib.h>
-#include "representation/representationCache.hpp" 
-#include "object.hpp"
+#include "vector/representation/representationCache.hpp" 
 
 static constexpr float STRELKA_FACTOR = 10.f; /* == VEC_LENGTH / STRELKA_LENGTH*/
 static constexpr float STRELKA_THETA = 3.14 / 10.f; 
@@ -15,18 +13,10 @@ static constexpr float STRELKA_THETA = 3.14 / 10.f;
 #else
 #define ON_DEBUG(cmd) 
 #endif
-using namespace Repr;
-namespace Graphics{
-// forward declaration
-class CoordinateSystem;
-class ScreenObjects;
-class MiniMap;
+namespace HUIGOVNO{
 
-class Vector :  public Object{
-
+class Vector {
 private:
-
-    Color clr;
     float xOrigin = 0;
     float yOrigin = 0;
     float zOrigin = 0;
@@ -48,21 +38,9 @@ public: // constructors
     Vector& operator=(Vector&&) = default;
 public: // methods
 
-    void onEvent(const Event& e) override {};
-    void draw(Color clr, ScreenObjects& screen) const;
     Vector addVector(Vector& v) const;
     float dot(const Vector& v) const;
-    void drawLine(Color clr, ScreenObjects& screen) const;
-    void drawLine(Color clr, CoordinateSystem& coord, ScreenObjects& screen) const;
-    void drawLine(Color clr, MiniMap& map, ScreenObjects& screen) const;
-    void drawArrow(Color clr) const; 
-    void drawArrow(Color clr, ScreenObjects& screen) const;
-    void drawArrow(Color clr, CoordinateSystem& coord, ScreenObjects& screen) const;
-    void drawArrow(Color clr, MiniMap& map, ScreenObjects& screen) const;
 
-    void setPhi(float newPhi) {
-        cache.setPhi(newPhi);
-    }
     void rotate(float rotPhi, float rotTheta = 0.f) {
         ON_DEBUG(printf("rotating vector %p\n", this));
         float newPhi = cache.getPhi() + rotPhi;
@@ -134,11 +112,16 @@ public: // getters & setters
         return cache.getTheta();
     }
 
+    void setPhi(float newPhi) {
+        cache.setPhi(newPhi);
+    }
+
     void setOrigin(int x, int y) {
         xOrigin = x;
         yOrigin = y;
         originSet = true;
     }
+
     void setOrigin(Vector origin) {
         xOrigin = origin.getX();
         printf("xOrigin = %f\n", xOrigin);
@@ -152,52 +135,21 @@ public: // getters & setters
         float cosAlpha = scalarProd / (vec.getLength() * getLength());
         return std::acos(cosAlpha);
     }
+
     float getSquareLength() const {
         float len = getLength();
         return len * len;
     }
 
-    Color getColor() {
-        return clr;    
-    }
-
-    void setColor(Color clr_) {
-        clr = clr_;
-    }
-
-    void setColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-        clr = {r, g, b, a};
-    }
-
-    void operator->();
 public:
-    Vector clamp(float min, float max) {
-        auto x = getX();
-        auto y = getY();
-        auto z = getZ();
-        
-        return Vector(clamp_val(x, min, max), clamp_val(y, min, max), clamp_val(z, min, max));
-    }
-    void operator/=(float num) {
-        auto x = getX();
-        auto y = getY();
-        auto z = getZ();
-
-        setX(x /= num); setY(y /= num); setZ(z /= num);
-    }
-
+    Vector clamp(float min, float max);
 private: // inner API
-    void helper_draw_arrow(Color, int, int) const;
-    float clamp_val(float val, float min, float max) {
-        val = std::min(max, val);
-        val = std::max(min, val);
-        return val;
-    }
 };
 
 Vector operator-(const Vector& vec1, const Vector& vec2);
 void operator+=(Vector& vec1, const Vector&& vec2);
 void operator-=(Vector& vec1, const Vector& vec2);
+void operator/=(Vector& vec, float val);
 void operator+=(Vector& vec1, const Vector& vec2);
 void operator+=(Vector& vec, float val);
 Vector operator+(const Vector& vec1, const Vector& vec2);

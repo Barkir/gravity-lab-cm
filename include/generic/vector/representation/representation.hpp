@@ -12,7 +12,7 @@
 #define ON_DEBUG(cmd) 
 #endif
 
-namespace Repr {
+namespace HUIGOVNO {
 
 enum class RepresentationType {
     XYZ,
