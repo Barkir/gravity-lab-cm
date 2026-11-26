@@ -1,3 +1,9 @@
 #pragma once
 
-namespace PHYSICALGOVNO
+namespace PHYSICALGOVNO {
+
+class PhysicalBarrier {
+    double elasticity;
+}
+
+}

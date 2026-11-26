@@ -14,6 +14,7 @@ target_include_directories(gravity-lab PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/engine
     ${CMAKE_CURRENT_SOURCE_DIR}/include/generic
+    ${CMAKE_CURRENT_SOURCE_DIR}/ind
     )
 target_compile_features(gravity-lab PRIVATE cxx_std_17)
 target_compile_options(gravity-lab PRIVATE -Wall -Wextra)

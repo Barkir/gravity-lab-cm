@@ -5,17 +5,33 @@
 using namespace HUIGOVNO;
 
 namespace PHYSICALGOVNO{
-class CirlceParticle {
-    double radius;
+class Particle {
     Vector pos;
+    Vector speed;
     ::sf::Color color;
 
 public:
-    const Vector& getPos() {
+    const Vector& getSpeed() const {
+        return speed;
+    }
+    const Vector& getPos() const {
         return pos;
     }
 
-    double getRadius() {
+    void setSpeed(Vector&& speed_) {
+        speed = speed_;
+    }
+
+    void setPos(Vector&& pos_) {
+        pos = pos_;
+    }
+};
+
+class CircleParticle : public Particle {
+    double radius;
+
+public:
+    double getRadius() const {
         return radius;
     }
 }; 

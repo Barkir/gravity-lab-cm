@@ -27,7 +27,7 @@ void HUIGOVNO::operator+=(Vector& vec1, const Vector& vec2) {
     auto z = vec1.getZ(); auto zAdd = vec2.getZ();
     vec1.setX(x + xAdd); vec1.setY(y + yAdd); vec1.setZ(z + zAdd);
 }
-void operator/=(Vector& vec, float val) {
+void HUIGOVNO::operator/=(Vector& vec, float val) {
     auto x = vec.getX();
     auto y = vec.getY();
     auto z = vec.getZ();
@@ -36,27 +36,27 @@ void operator/=(Vector& vec, float val) {
     vec.setY(y /= val); 
     vec.setZ(z /= val);
 }
-void operator*= (Vector& vec1, float num) {
+void HUIGOVNO::operator*= (Vector& vec1, float num) {
     auto x = vec1.getX();
     auto y = vec1.getY(); 
     auto z = vec1.getZ(); 
     vec1.setX(x * num); vec1.setY(y * num); vec1.setZ(z * num);
 }
 
-void operator+=(Vector& vec1, const Vector&& vec2) {
+void HUIGOVNO::operator+=(Vector& vec1, const Vector&& vec2) {
     auto x = vec1.getX(); auto xAdd = vec2.getX();
     auto y = vec1.getY(); auto yAdd = vec2.getY();
     auto z = vec1.getZ(); auto zAdd = vec2.getZ();
     vec1.setX(x + xAdd); vec1.setY(y + yAdd); vec1.setZ(z + zAdd);
 }
 
-void operator+=(Vector& vec1, float num) {
+void HUIGOVNO::operator+=(Vector& vec1, float num) {
     auto x = vec1.getX();
     auto y = vec1.getY(); 
     auto z = vec1.getZ(); 
     vec1.setX(x + num); vec1.setY(y + num); vec1.setZ(z + num);
 }
-Vector operator+(const Vector& vec1, const Vector& vec2) {
+Vector HUIGOVNO::operator+(const Vector& vec1, const Vector& vec2) {
     Vector result = vec1;   
     result += vec2;        
     return result;
@@ -69,13 +69,13 @@ void HUIGOVNO::operator-=(Vector& vec1, const Vector& vec2) {
     vec1.setX(x - xSub); vec1.setY(y - ySub); vec1.setZ(z - zSub);
 }
 
-Vector operator-(const Vector& vec1, const Vector& vec2) {
+Vector HUIGOVNO::operator-(const Vector& vec1, const Vector& vec2) {
     Vector result = vec1;
     result -= vec2;
     return result;
 }
 
-Vector operator+(const Vector& vec1, const Vector&& vec2) {
+Vector HUIGOVNO::operator+(const Vector& vec1, const Vector&& vec2) {
     Vector result = vec1;   
     result += vec2;        
     return result;
