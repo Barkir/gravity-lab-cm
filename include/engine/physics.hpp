@@ -2,24 +2,32 @@
 
 #include "physical/particle.hpp"
 #include <vector>
+#include <memory>
 
 using namespace PHYSICALGOVNO;
 namespace HUIENGINE {
 class PhysicsEngine {
-    const std::vector<Particle>& particles;
+    std::unique_ptr<std::vector<CircleParticle>> particles;
 
+private: // some fields
+    int mwidth = 800;
+    int mheight = 600;
 public: // constructors
-    PhysicsEngine(const std::vector<Particle>& particles) : particles(particles) {}
+    explicit PhysicsEngine(std::unique_ptr<std::vector<CircleParticle>> particles) : particles(std::move(particles)) {}
 
 public: // methods
     void calculateParticles();
+    void spawnParticles(int N, double radius, ::sf::Color clr);
+public: // getters && setters
+    void setMwidth(int val) {
+        mwidth = val;
+    } 
+    void setMheight(int val) {
+        mheight = val;
+    } 
 
-private: // helper functions
-    float get_distance_between(const Particle& one, const Particle& two) const;
-    Vector square_length_law_acceleration(const Particle& toAffect,
-                                                const Particle& whichAffects) const;
-    bool is_collided(const CircleParticle& one, const CircleParticle& two) const;
-    bool out_of_bounds(const Particle& p) const ;
+    const std::vector<CircleParticle>& getParticles() {
+        return *particles;
+    }
 };
-
 }

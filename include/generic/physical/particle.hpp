@@ -10,12 +10,19 @@ class Particle {
     Vector speed;
     ::sf::Color color;
 
+public: // constructor
+    Particle(const Vector& pos, const Vector& speed, ::sf::Color color) : pos(pos), speed(speed), color(color) {}
+
 public:
     const Vector& getSpeed() const {
         return speed;
     }
     const Vector& getPos() const {
         return pos;
+    }
+
+    const ::sf::Color& getColor() const {
+        return color;
     }
 
     void setSpeed(Vector&& speed_) {
@@ -30,7 +37,9 @@ public:
 class CircleParticle : public Particle {
     double radius;
 
-public:
+public: // constructor 
+    CircleParticle(const Vector& pos, const Vector& speed, double radius, ::sf::Color color=::sf::Color::Cyan) : Particle(pos, speed, color), radius(radius) {}
+public: 
     double getRadius() const {
         return radius;
     }
