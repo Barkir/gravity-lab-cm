@@ -65,6 +65,9 @@ inline std::pair<double, double> randomPos(double width, double height, double r
     return std::pair<double, double>(dx(rng()), dy(rng()));
 }
 
+void PhysicsEngine::spawnParticle(const CircleParticle& particle) {
+    particles->push_back(particle);
+}
 void PhysicsEngine::spawnParticles(int N, double radius, ::sf::Color clr) {
     particles->reserve(N);
 
@@ -89,7 +92,7 @@ double PhysicsEngine::calculateParticlesDefault() {
         Vector accelerationSum(0, 0);
         auto c = (*particles)[particleToChange];
         for (size_t particle = 0; particle < particles_sz; ++particle) {
-            if (particleToChange == particle) break;
+            if (particleToChange == particle) continue;
             auto p = (*particles)[particle];
             accelerationSum += square_length_law_acceleration(c, p) * p.getMass();
         }
@@ -103,4 +106,8 @@ double PhysicsEngine::calculateParticlesDefault() {
     }
 
     return 0;
+}
+
+double PhysicsEngine::calculateParticlesBarnesHut() {
+
 }

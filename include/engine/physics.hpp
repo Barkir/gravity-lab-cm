@@ -17,7 +17,9 @@ public: // constructors
 
 public: // methods
     double calculateParticlesDefault();
+    double calculateParticlesBarnesHut();  
     void spawnParticles(int N, double radius, ::sf::Color clr);
+    void spawnParticle(const CircleParticle& particle);
 public: // getters && setters
     void setMwidth(int val) {
         mwidth = val;

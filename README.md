@@ -2,7 +2,11 @@
 
 ## modeling gravity system in c++
 
-> GOAL: make a program to count large numbers of particles. Try out various methods for calculating gravity
+> GOAL: make a program to count large numbers of particles in a gravity field. Try out various methods for calculating gravity
+
+### Experiment #1
+> Implement direct calculation and Leapfrog calculation. Compare their errors.
+
 
 | Methods | speed | 
 |---------|--------|
