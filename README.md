@@ -86,7 +86,9 @@ Calculate nearby interactions directly.
 Obtain acceleration by differentiating the potential:
 
 $$
+
 \mathbf a=-\nabla\phi.
+
 $$
 
 ### Symplectic Euler
@@ -94,15 +96,19 @@ $$
 A first-order time integrator:
 
 $$
+
 \mathbf v^{n+1}
 =
 \mathbf v^n+\Delta t\,\mathbf a(\mathbf r^n),
+
 $$
 
 $$
+
 \mathbf r^{n+1}
 =
 \mathbf r^n+\Delta t\,\mathbf v^{n+1}.
+
 $$
 
 ### Leapfrog
@@ -110,6 +116,7 @@ $$
 A symmetric second-order integrator using kick–drift–kick steps:
 
 $$
+
 \begin{aligned}
 \mathbf v^{n+1/2}
 &=\mathbf v^n+\frac{\Delta t}{2}\mathbf a(\mathbf r^n),\\
@@ -119,6 +126,7 @@ $$
 &=\mathbf v^{n+1/2}
 +\frac{\Delta t}{2}\mathbf a(\mathbf r^{n+1}).
 \end{aligned}
+
 $$
 
 ### Numerical error
