@@ -17,11 +17,13 @@ void RendererEngine::draw(const ::PHYSICALGOVNO::CircleParticle& particle) {
     window.draw(circle);
 }
 
-void RendererEngine::draw(const std::vector<::PHYSICALGOVNO::CircleParticle>& particles) {
+double RendererEngine::draw(const std::vector<::PHYSICALGOVNO::CircleParticle>& particles) {
     for (auto particle : particles) {
-        std::cout << "DRAWING PARTICLE: " << particle.getPos().getX() << ", " << particle.getPos().getY() << "\n";
+        ON_DEBUG(std::cout << "DRAWING PARTICLE: " << particle.getPos().getX() << ", " << particle.getPos().getY() << "\n");
         draw(particle);
     }
+
+    return 0;
 }
 
 void RendererEngine::drawFPS() {

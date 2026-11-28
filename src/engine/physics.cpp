@@ -1,5 +1,6 @@
 #include "physics.hpp"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <string>
 #include <iostream>
@@ -8,6 +9,12 @@
 static constexpr float COLLISION_OFFSET = 10.f;
 using namespace HUIENGINE;
 using namespace PHYSICALGOVNO;
+
+#ifndef DBGDBG
+#define ON_DEBUG(code) code
+#else
+#define ON_DEBUG(code)
+#endif
 
 namespace { // helper methods 
 float get_distance_between(const Particle& one, const Particle& two) {
@@ -66,17 +73,18 @@ void PhysicsEngine::spawnParticles(int N, double radius, ::sf::Color clr) {
         CircleParticle particle(/*pos=*/ Vector(pr.first, pr.second), 
                                 /*speed=*/ Vector(pr.first / 100, pr.second / 100),  
                                 /*radius=*/ radius, clr);
-        std::cout << "PARTICLE#" << i << ": " << pr.first << "," << pr.second << "\n";    
+        ON_DEBUG(std::cout << "PARTICLE#" << i << ": " << pr.first << "," << pr.second << "\n");    
         particles->push_back(particle);
     }
-    std::cout << "SPAWNED " << N << " PARTICLES\n";
+    ON_DEBUG(std::cout << "SPAWNED " << N << " PARTICLES\n");
 }
 
-void PhysicsEngine::calculateParticlesDefault() {
+double PhysicsEngine::calculateParticlesDefault() {
     size_t particles_sz = particles->size();
-    std::cout << "SIZE = " << particles_sz << "\n";
+    ON_DEBUG(std::cout << "SIZE = " << particles_sz << "\n");
 
     std::vector<Vector> accelerations(particles_sz, Vector(0, 0));
+
     for (size_t particleToChange = 0; particleToChange < particles_sz; ++particleToChange) {
         Vector accelerationSum(0, 0);
         auto c = (*particles)[particleToChange];
@@ -87,11 +95,12 @@ void PhysicsEngine::calculateParticlesDefault() {
         }
         accelerations[particleToChange] = accelerationSum;
     }
-
     for (size_t p = 0; p < particles_sz; ++p) {
         CircleParticle& particle = (*particles)[p];
         auto newSpeed = particle.getSpeed() + accelerations[p];
         particle.setSpeed(newSpeed);
         particle.setPos(particle.getPos() + newSpeed);    
     }
+
+    return 0;
 }

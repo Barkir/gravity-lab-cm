@@ -17,7 +17,16 @@ target_include_directories(gravity-lab PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/ind
     )
 target_compile_features(gravity-lab PRIVATE cxx_std_17)
-target_compile_options(gravity-lab PRIVATE -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all)
-target_link_options(gravity-lab PRIVATE -fsanitize=address,undefined)
+target_compile_options(gravity-lab PRIVATE 
+-Wall 
+-Wextra 
+"$<$<CONFIG:Debug>:-O0>"
+"$<$<CONFIG:Debug>:-g>" 
+"$<$<CONFIG:Debug>:-fsanitize=address,undefined>" 
+"$<$<CONFIG:Debug>:-fno-sanitize-recover=all>"
+"$<$<CONFIG:Debug>:-fno-omit-frame-pointer>"
+
+"$<$<CONFIG:Release>:-O2>")
+target_link_options(gravity-lab PRIVATE "$<$<CONFIG:Debug>:-fsanitize=address,undefined>")
 
 add_subdirectory(src)

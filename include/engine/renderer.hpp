@@ -28,6 +28,6 @@ public:
     }
 public: // drawers
     void draw(const ::PHYSICALGOVNO::CircleParticle& particle);
-    void draw(const std::vector<::PHYSICALGOVNO::CircleParticle>& particle);
+    double draw(const std::vector<::PHYSICALGOVNO::CircleParticle>& particle);
     void drawFPS();
 };
