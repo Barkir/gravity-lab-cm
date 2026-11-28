@@ -16,7 +16,7 @@ public: // constructors
     explicit PhysicsEngine(std::unique_ptr<std::vector<CircleParticle>> particles) : particles(std::move(particles)) {}
 
 public: // methods
-    void calculateParticles();
+    void calculateParticlesDefault();
     void spawnParticles(int N, double radius, ::sf::Color clr);
 public: // getters && setters
     void setMwidth(int val) {

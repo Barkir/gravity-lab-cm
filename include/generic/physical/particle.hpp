@@ -8,12 +8,17 @@ namespace PHYSICALGOVNO{
 class Particle {
     Vector pos;
     Vector speed;
+    double mass = 1.f;
     ::sf::Color color;
 
 public: // constructor
     Particle(const Vector& pos, const Vector& speed, ::sf::Color color) : pos(pos), speed(speed), color(color) {}
 
 public:
+
+    double getMass() const {
+        return mass;
+    }
     const Vector& getSpeed() const {
         return speed;
     }
@@ -25,7 +30,7 @@ public:
         return color;
     }
 
-    void setSpeed(Vector&& speed_) {
+    void setSpeed(const Vector& speed_) {
         speed = speed_;
     }
 

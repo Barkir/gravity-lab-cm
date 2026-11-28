@@ -155,4 +155,6 @@ void operator+=(Vector& vec, float val);
 Vector operator+(const Vector& vec1, const Vector& vec2);
 Vector operator+(const Vector& vec1, const Vector&& vec2);
 void operator*= (Vector& vec1, float num);
+Vector operator*(const Vector& vec, float num);
+Vector operator*(Vector&& vec, float num);
 }

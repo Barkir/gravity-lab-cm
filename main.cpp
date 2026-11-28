@@ -24,11 +24,12 @@ int main(void) {
     engine.spawnParticles(100, 5.f, sf::Color::Yellow);
     engine.setMheight(WINDOW_HEIGHT);
     engine.setMwidth(WINDOW_WIDTH);
-    CircleParticle particle({400, 300}, {0, 0}, 10, sf::Color::Cyan);
-    RendererEngine renderer(800, 600);    
+    RendererEngine renderer(1000, 1000);    
     while (renderer.isOpen()) {
 
-        renderer.draw(engine.getParticles()); 
+        engine.calculateParticlesDefault();
+        renderer.draw(engine.getParticles());
+        renderer.drawFPS();
         renderer.display();
         renderer.clear();
     }

@@ -72,6 +72,26 @@ void PhysicsEngine::spawnParticles(int N, double radius, ::sf::Color clr) {
     std::cout << "SPAWNED " << N << " PARTICLES\n";
 }
 
-void PhysicsEngine::calculateParticles() {
+void PhysicsEngine::calculateParticlesDefault() {
+    size_t particles_sz = particles->size();
+    std::cout << "SIZE = " << particles_sz << "\n";
 
+    std::vector<Vector> accelerations(particles_sz, Vector(0, 0));
+    for (size_t particleToChange = 0; particleToChange < particles_sz; ++particleToChange) {
+        Vector accelerationSum(0, 0);
+        auto c = (*particles)[particleToChange];
+        for (size_t particle = 0; particle < particles_sz; ++particle) {
+            if (particleToChange == particle) break;
+            auto p = (*particles)[particle];
+            accelerationSum += square_length_law_acceleration(c, p) * p.getMass();
+        }
+        accelerations[particleToChange] = accelerationSum;
+    }
+
+    for (size_t p = 0; p < particles_sz; ++p) {
+        CircleParticle& particle = (*particles)[p];
+        auto newSpeed = particle.getSpeed() + accelerations[p];
+        particle.setSpeed(newSpeed);
+        particle.setPos(particle.getPos() + newSpeed);    
+    }
 }

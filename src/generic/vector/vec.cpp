@@ -62,6 +62,17 @@ Vector HUIGOVNO::operator+(const Vector& vec1, const Vector& vec2) {
     return result;
 }
 
+Vector HUIGOVNO::operator*(const Vector& vec, float num) {
+    Vector vec2 = vec;
+    vec2 *= num;
+    return vec2;
+}
+
+Vector HUIGOVNO::operator*(Vector&& vec, float num) {
+    Vector vec2 = vec;
+    vec2 *= num;
+    return vec2;
+}
 void HUIGOVNO::operator-=(Vector& vec1, const Vector& vec2) {
     auto x = vec1.getX(); auto xSub = vec2.getX();
     auto y = vec1.getY(); auto ySub = vec2.getY();

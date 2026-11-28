@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/System/Clock.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <vector>
 
@@ -9,7 +10,9 @@ class CircleParticle;
 
 class RendererEngine {
     sf::RenderWindow window;
-
+    sf::Clock fpsClock;
+    unsigned int currentFrame = 0;
+    int fps = 0;
 public:
     RendererEngine(int width, int height) : window(sf::VideoMode({width, height}), "gravity-lab") {}
 public:
@@ -26,4 +29,5 @@ public:
 public: // drawers
     void draw(const ::PHYSICALGOVNO::CircleParticle& particle);
     void draw(const std::vector<::PHYSICALGOVNO::CircleParticle>& particle);
+    void drawFPS();
 };
