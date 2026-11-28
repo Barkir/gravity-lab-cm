@@ -34,9 +34,9 @@ float get_distance_between(const Particle& one, const Particle& two) {
 // and the second one is the one which affected
 Vector square_length_law_acceleration(const Particle& toAffect, const Particle& whichAffects) {
 
-    Vector deltaVec = toAffect.getPos() - whichAffects.getPos();
+    Vector deltaVec = whichAffects.getPos() - toAffect.getPos();
     auto r = deltaVec.getLength();
-    deltaVec *= 1/(r*r);
+    deltaVec *= 1.0 * whichAffects.getMass() /(r*r*r);
     return deltaVec;
 }
 
@@ -82,7 +82,48 @@ void PhysicsEngine::spawnParticles(int N, double radius, ::sf::Color clr) {
     ON_DEBUG(std::cout << "SPAWNED " << N << " PARTICLES\n");
 }
 
-double PhysicsEngine::calculateParticlesDefault() {
+double PhysicsEngine::calculateParticlesLeapfrog(double dt) {
+    size_t particles_sz = particles->size();
+    ON_DEBUG(std::cout << "SIZE = " << particles_sz << "\n");
+
+    auto computeAccelerations = [&]() {
+        std::vector<Vector> accelerations(particles_sz, Vector(0, 0));
+
+        for (size_t particleToChange = 0; particleToChange < particles_sz; ++particleToChange) {
+            Vector accelerationSum(0, 0);
+            auto c = (*particles)[particleToChange];
+            for (size_t particle = 0; particle < particles_sz; ++particle) {
+                if (particleToChange == particle) continue;
+                auto p = (*particles)[particle];
+                accelerationSum += square_length_law_acceleration(c, p);
+            }
+            accelerations[particleToChange] = accelerationSum;
+        }
+        return accelerations;
+    };
+
+    std::vector<Vector> accelerations = computeAccelerations();
+
+    for (size_t p = 0; p < particles_sz; ++p) {
+        CircleParticle& particle = (*particles)[p];
+        particle.setSpeed(particle.getSpeed() + accelerations[p] * (0.5 * dt));
+    }
+
+    for (size_t p = 0; p < particles_sz; ++p) {
+        CircleParticle& particle = (*particles)[p];
+        particle.setPos(particle.getPos() + particle.getSpeed() * dt);
+    }
+
+    accelerations = computeAccelerations();
+
+    for (size_t p = 0; p < particles_sz; ++p) {
+        CircleParticle& particle = (*particles)[p];
+        particle.setSpeed(particle.getSpeed() + accelerations[p] * (0.5 * dt));
+    }
+
+    return 0;
+}
+double PhysicsEngine::calculateParticlesDefault(double dt) {
     size_t particles_sz = particles->size();
     ON_DEBUG(std::cout << "SIZE = " << particles_sz << "\n");
 
@@ -94,15 +135,15 @@ double PhysicsEngine::calculateParticlesDefault() {
         for (size_t particle = 0; particle < particles_sz; ++particle) {
             if (particleToChange == particle) continue;
             auto p = (*particles)[particle];
-            accelerationSum += square_length_law_acceleration(c, p) * p.getMass();
+            accelerationSum += square_length_law_acceleration(c, p);
         }
         accelerations[particleToChange] = accelerationSum;
     }
     for (size_t p = 0; p < particles_sz; ++p) {
         CircleParticle& particle = (*particles)[p];
-        auto newSpeed = particle.getSpeed() + accelerations[p];
+        auto newSpeed = particle.getSpeed() + accelerations[p] * dt;
         particle.setSpeed(newSpeed);
-        particle.setPos(particle.getPos() + newSpeed);    
+        particle.setPos(particle.getPos() + newSpeed * dt);    
     }
 
     return 0;

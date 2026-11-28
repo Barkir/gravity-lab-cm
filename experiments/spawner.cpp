@@ -37,12 +37,12 @@ int main(void) {
     PhysicsEngine engine(std::move(ptr));
 
     std::vector<double> measurements;
-    engine.spawnParticles(2, 5.f, sf::Color::Yellow);
+    engine.spawnParticles(1000, 5.f, sf::Color::Yellow);
     engine.setMheight(WINDOW_HEIGHT);
     engine.setMwidth(WINDOW_WIDTH);
     RendererEngine renderer(1000, 1000);    
     while (renderer.isOpen()) {
-        engine.calculateParticlesDefault();
+        engine.calculateParticlesLeapfrog(0.5);
         renderer.draw(engine.getParticles());
         renderer.drawFPS();
         renderer.display();

@@ -3,6 +3,7 @@
 #include "physical/particle.hpp"
 #include <vector>
 #include <memory>
+#include <functional>
 
 using namespace PHYSICALGOVNO;
 namespace HUIENGINE {
@@ -16,7 +17,9 @@ public: // constructors
     explicit PhysicsEngine(std::unique_ptr<std::vector<CircleParticle>> particles) : particles(std::move(particles)) {}
 
 public: // methods
-    double calculateParticlesDefault();
+    
+    double calculateParticlesLeapfrog(double dt);
+    double calculateParticlesDefault(double dt);
     double calculateParticlesBarnesHut();  
     void spawnParticles(int N, double radius, ::sf::Color clr);
     void spawnParticle(const CircleParticle& particle);
