@@ -37,7 +37,7 @@ int main(void) {
     PhysicsEngine engine(std::move(ptr));
 
     std::vector<double> measurements;
-    engine.spawnParticles(1000, 5.f, sf::Color::Yellow);
+    engine.spawnParticles(100, 5.f, sf::Color::Yellow);
     engine.setMheight(WINDOW_HEIGHT);
     engine.setMwidth(WINDOW_WIDTH);
     RendererEngine renderer(1000, 1000);    

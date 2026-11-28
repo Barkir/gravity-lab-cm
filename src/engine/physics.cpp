@@ -36,6 +36,7 @@ Vector square_length_law_acceleration(const Particle& toAffect, const Particle& 
 
     Vector deltaVec = whichAffects.getPos() - toAffect.getPos();
     auto r = deltaVec.getLength();
+    if (r < 10e-1) return Vector(0, 0);
     deltaVec *= 1.0 * whichAffects.getMass() /(r*r*r);
     return deltaVec;
 }
