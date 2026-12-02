@@ -109,19 +109,26 @@ $$
 p_{\text{obs}} = \log_2 \frac{e(\Delta t)}{e(\Delta t / 2)}.
 $$
 
-In the convergence regime, expect approximately first-order accuracy for Symplectic Euler and second-order accuracy for Leapfrog.
+Here $e(\Delta t)$ is the larger of the two particles' position errors against the exact orbit at the final time. For each integrator, start both runs from the same initial conditions and double the step count when halving $\Delta t$ so both runs end at the same time.
 
-## Experiment #1
+In the convergence regime, halving the timestep reduces the error by about a factor of 2 for Symplectic Euler ($p \approx 1$) and by about a factor of 4 for Leapfrog ($p \approx 2$). To compare the two integrators directly, take the ratio of their errors at the same timestep.
 
-> Implement Direct calculation and Leapfrog calculation. Compare their errors.
 
-## Final Comparison of Methods
+## Usage
 
-| Method | Speed |
-|---|---|
-| Naive (Direct) | normal |
-| Barnes–Hut | fast |
-| FMM | very fast |
+```
+chmod +x build.sh
+build.sh
+```
+also you'll need sfml lib to see the vizualisation. load it with your packet manager. im lazy to find the command sry
+
+then you can run 
+
+`./spawner 100 --leapfrog` - 100 particles viz with leapfrog method used to calculate gravity
+
+`./twobodies` - viz of two bodies circular orbit.  
+
+`ctest --output-on-failure --test-dir=build` - some tests to check accuracy and alignment on your pc with the result below
 
 ## Measurements
 
@@ -131,3 +138,30 @@ In the convergence regime, expect approximately first-order accuracy for Symplec
 | Acceleration update avg time, ms  | 0.02 | 0.25 | |
 | Drawing time, ms                  | 0.08 | 0.82 | |
 | Full frame time, ms               | 2.4 | 205.07 | |
+
+### Two-body circular orbit
+
+Both runs end at $T=10$. The coarse run takes 250 steps at $\Delta t=0.04$, and the fine run takes 500 steps at $\Delta t=0.02$.
+
+| Quantity | Symplectic Euler | Leapfrog |
+|---|---|---|
+| Position error at $T=10$, $\Delta t=0.04$ | 0.0158163 | 0.000865923 |
+| Position error at $T=10$, $\Delta t=0.02$ | 0.00826008 | 0.000207258 |
+| Observed order $p_{\text{obs}}$ | 0.937182 | 2.06281 |
+| Initial energy E₀ | -0.25 | -0.25 |
+| Max relative energy error, $\Delta t=0.04$ | 4.00027 × 10⁻⁴ | 1.42386 × 10⁻⁶ |
+| Final relative energy error, $\Delta t=0.04$ | 1.20785 × 10⁻⁴ | 9.49577 × 10⁻⁷ |
+| Average wall time per step, $\Delta t=0.04$ | 0.00349732 ms | 0.00363351 ms |
+
+At $\Delta t=0.04$, Leapfrog's final position error was about $1/18$ of Symplectic Euler's ($0.0158163 / 0.000865923 \approx 18.3$).
+
+Run `ctest --test-dir build -L benchmark -V` to see the benchmark output.
+
+### Disk (N = 500, 200 steps, Δt = 0.005)
+
+| Quantity | Symplectic Euler | Leapfrog |
+|---|---|---|
+| Initial energy E₀ | -13840.3 | -13840.3 |
+| Max relative energy error | 0.571234 | 0.84049 |
+| Final relative energy error | 0.506191 | 0.506483 |
+| Average wall time per step | 100.148 ms | 165.877 ms |

@@ -42,48 +42,22 @@ double total_energy(const std::vector<CircleParticle>& p) {
 
 // ---------------------------------------------------------------------------
 // scenario A: two equal masses in a circular orbit around their COM
-//   r_A(t) = (-cos(ωt),  sin(ωt)),  r_B(t) = ( cos(ωt), -sin(ωt))
-//   ω = v / r,  v = sqrt(G m / 4)  (exact for this configuration)
 // ---------------------------------------------------------------------------
+double circular_omega(const CircleParticle& one, const CircleParticle& two) {
+    const double separation = (one.getPos() - two.getPos()).getLength();
+    return std::sqrt(G * (one.getMass() + two.getMass()) /
+                     (separation * separation * separation));
+}
+
 std::vector<CircleParticle> make_two_body() {
-    std::vector<CircleParticle> p;
-    CircleParticle one(Vector(400, 300), Vector(0, 0), 5);
-    CircleParticle two(Vector(500, 300), Vector(0, 0), 5);
-
-    const double G = 1.0; 
-    const double distance = 100;
-
-    const double m1 = one.getMass();
-    const double m2 = two.getMass();
-    const double totalMass = m1 + m2;
-
-    const double omega = std::sqrt(
-        G * totalMass / (distance * distance * distance)
-    );
-
-    one.setSpeed(Vector(
-        0,
-        -omega * distance * m2 / totalMass
-    ));
-
-    two.setSpeed(Vector(
-        0,
-        omega * distance * m1 / totalMass
-    ));
-    p.push_back(one);
-    p.push_back(two);
-    return p;
-}
-
-double omega_for_mass(double m) { return 0.5 * std::sqrt(G * m); }  // v/r with r = 1
-
-Vector exact_pos_a(double t, double m) {
-    const double w = omega_for_mass(m);
-    return Vector(-std::cos(w * t),  std::sin(w * t));
-}
-Vector exact_pos_b(double t, double m) {
-    const double w = omega_for_mass(m);
-    return Vector( std::cos(w * t), -std::sin(w * t));
+    // Keep the separation comfortably above the engine's gravity cutoff of 1.
+    constexpr double radius = 1.0;
+    CircleParticle one(Vector(-radius, 0.0), Vector(0, 0), 0.05);
+    CircleParticle two(Vector( radius, 0.0), Vector(0, 0), 0.05);
+    const double speed = circular_omega(one, two) * radius;
+    one.setSpeed(Vector(0, -speed));
+    two.setSpeed(Vector(0,  speed));
+    return {one, two};
 }
 
 // ---------------------------------------------------------------------------
@@ -179,19 +153,27 @@ EnergyMetrics run_energy_benchmark(std::vector<CircleParticle> initial,
 // position error vs. exact circular orbit (two-body scenario only)
 double run_two_body_position_error(const std::vector<CircleParticle>& initial,
                                    Integrator integ, int steps, double dt) {
-    const double m = initial[0].getMass();
-
     auto v = std::make_unique<std::vector<CircleParticle>>(initial);
     PhysicsEngine engine(std::move(v));
 
     for (int s = 0; s < steps; ++s) step(engine, integ, dt);
 
-    const double t = steps * dt;
-    const auto& p  = engine.getParticles();
+    const double angle = circular_omega(initial[0], initial[1]) * (steps * dt);
+    const double cos_angle = std::cos(angle);
+    const double sin_angle = std::sin(angle);
+    const auto& p = engine.getParticles();
 
-    const Vector dA = p[0].getPos() - exact_pos_a(t, m);
-    const Vector dB = p[1].getPos() - exact_pos_b(t, m);
-    return std::max(dA.getLength(), dB.getLength());
+    // Rotate each initial position around the origin, the center of mass.
+    auto error = [&](std::size_t i) {
+        const auto& start = initial[i].getPos();
+        const auto& end = p[i].getPos();
+        const double x = start.getX() * cos_angle - start.getY() * sin_angle;
+        const double y = start.getX() * sin_angle + start.getY() * cos_angle;
+        return std::hypot(end.getX() - x, end.getY() - y);
+    };
+    const double error_a = error(0);
+    const double error_b = error(1);
+    return std::isfinite(error_b) ? std::max(error_a, error_b) : error_b;
 }
 
 } // namespace
@@ -212,11 +194,15 @@ int main(int argc, char** argv) {
     }
 
     // ---- two-body: exact-solution error + energy + step time ----
-    constexpr int    TB_STEPS = 10000;
-    constexpr double TB_DT    = 0.01;      // t_final = 100 ≈ 8 orbital periods
+    constexpr int    TB_STEPS = 250;
+    constexpr double TB_DT    = 0.04;      // t_final = 10
 
     const auto tb_init = make_two_body();
     const double tb_pos_err = run_two_body_position_error(tb_init, integ, TB_STEPS, TB_DT);
+    const double tb_pos_err_half_dt =
+        run_two_body_position_error(tb_init, integ, 2 * TB_STEPS, TB_DT / 2.0);
+    const bool have_order = std::isfinite(tb_pos_err) && tb_pos_err > 0.0 &&
+                            std::isfinite(tb_pos_err_half_dt) && tb_pos_err_half_dt > 0.0;
     const auto   tb_metrics = run_energy_benchmark(tb_init, integ, TB_STEPS, TB_DT);
 
     // ---- disk: many-body timing + energy ----
@@ -239,6 +225,11 @@ int main(int argc, char** argv) {
     print("steps",                TB_STEPS);
     print("dt",                   TB_DT);
     print("max_pos_error",        tb_pos_err);
+    print("max_pos_error_half_dt", tb_pos_err_half_dt);
+    if (have_order)
+        print("p_obs", std::log2(tb_pos_err / tb_pos_err_half_dt));
+    else
+        std::cout << "  p_obs = undefined\n";
     print("initial_energy",       tb_metrics.E0);
     print("max_rel_energy_error", tb_metrics.maxRel);
     print("final_rel_energy_error", tb_metrics.finalRel);
@@ -257,6 +248,7 @@ int main(int argc, char** argv) {
     // benchmark, not a correctness assertion.  Tighten if you want.)
     const bool ok =
         std::isfinite(tb_pos_err)               &&
+        std::isfinite(tb_pos_err_half_dt)       &&
         std::isfinite(tb_metrics.maxRel)        &&
         std::isfinite(dk_metrics.maxRel)        &&
         std::isfinite(tb_metrics.avgStepMs)     &&
