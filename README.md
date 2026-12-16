@@ -165,3 +165,72 @@ Run `ctest --test-dir build -L benchmark -V` to see the benchmark output.
 | Max relative energy error | 0.571234 | 0.84049 |
 | Final relative energy error | 0.506191 | 0.506483 |
 | Average wall time per step | 100.148 ms | 165.877 ms |
+
+
+### final results (im lazy ha)
+
+```
+[r3]
+two_body:
+  n = 2
+  steps = 250
+  dt = 0.04
+  max_pos_error = 2.1331e-05
+  max_pos_error_half_dt = 9.38618e-06
+  p_obs = 1.18434
+  initial_energy = -0.25
+  max_rel_energy_error = 7.15267e-06
+  final_rel_energy_error = 7.15267e-06
+  avg_step_ms = 0.0138674
+disk:
+  n = 500
+  steps = 200
+  dt = 0.005
+  initial_energy = -13840.3
+  max_rel_energy_error = 1.11538
+  final_rel_energy_error = 0.506734
+  avg_step_ms = 236.289
+
+
+[leapfrog]
+two_body:
+  n = 2
+  steps = 250
+  dt = 0.04
+  max_pos_error = 0.000865923
+  max_pos_error_half_dt = 0.000207258
+  p_obs = 2.06281
+  initial_energy = -0.25
+  max_rel_energy_error = 1.42386e-06
+  final_rel_energy_error = 9.49577e-07
+  avg_step_ms = 0.00735414
+disk:
+  n = 500
+  steps = 200
+  dt = 0.005
+  initial_energy = -13840.3
+  max_rel_energy_error = 0.84049
+  final_rel_energy_error = 0.506483
+  avg_step_ms = 156.931
+
+[symplectic_euler]
+two_body:
+  n = 2
+  steps = 250
+  dt = 0.04
+  max_pos_error = 0.0158163
+  max_pos_error_half_dt = 0.00826008
+  p_obs = 0.937182
+  initial_energy = -0.25
+  max_rel_energy_error = 0.000400027
+  final_rel_energy_error = 0.000120785
+  avg_step_ms = 0.0038456
+disk:
+  n = 500
+  steps = 200
+  dt = 0.005
+  initial_energy = -13840.3
+  max_rel_energy_error = 0.571234
+  final_rel_energy_error = 0.506191
+  avg_step_ms = 90.5973
+```

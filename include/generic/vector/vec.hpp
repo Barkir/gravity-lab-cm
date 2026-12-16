@@ -34,12 +34,11 @@ public: // constructors
     Vector(float x, float y, float z) : cache(XYZVectorRepresentation(x, y, z)) {}
     Vector(const Vector&) = default;
     Vector(Vector&&) = default;
+    Vector() : cache(XYZVectorRepresentation(0,0,0)) {}
     Vector& operator=(const Vector&) = default;
     Vector& operator=(Vector&&) = default;
 public: // methods
-
-    Vector addVector(Vector& v) const;
-    float dot(const Vector& v) const;
+Vector addVector(Vector& v) const; float dot(const Vector& v) const;
 
     void rotate(float rotPhi, float rotTheta = 0.f) {
         ON_DEBUG(printf("rotating vector %p\n", this));
@@ -157,4 +156,7 @@ Vector operator+(const Vector& vec1, const Vector&& vec2);
 void operator*= (Vector& vec1, float num);
 Vector operator*(const Vector& vec, float num);
 Vector operator*(Vector&& vec, float num);
+Vector operator/(const Vector& vec, float num);
+Vector operator/(Vector&& vec, float num);
+
 }

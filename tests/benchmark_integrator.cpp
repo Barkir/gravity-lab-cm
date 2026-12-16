@@ -94,16 +94,24 @@ std::vector<CircleParticle> make_disk(std::size_t n, double R) {
 // ---------------------------------------------------------------------------
 // integrator dispatch
 // ---------------------------------------------------------------------------
-enum class Integrator { Euler, Leapfrog };
+enum class Integrator { Euler, Leapfrog, R3};
 
 const char* name(Integrator i) {
-    return i == Integrator::Euler ? "symplectic_euler" : "leapfrog";
+    switch (i) {
+        case Integrator::Euler:
+            return "symplectic_euler";
+        case Integrator::Leapfrog:
+            return "leapfrog";
+        case Integrator::R3:
+            return "r3";
+    }
 }
 
 void step(PhysicsEngine& engine, Integrator integ, double dt) {
     switch (integ) {
         case Integrator::Euler:    engine.calculateParticlesDefault(dt);   break;
         case Integrator::Leapfrog: engine.calculateParticlesLeapfrog(dt);  break;
+        case Integrator::R3:       engine.calculateParticlesRK3(dt); break;
     }
 }
 
@@ -187,6 +195,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--euler")    == 0) { integ = Integrator::Euler;    have = true; }
         if (std::strcmp(argv[i], "--leapfrog") == 0) { integ = Integrator::Leapfrog; have = true; }
+        if (std::strcmp(argv[i], "--r3") == 0) { integ = Integrator::R3; have = true; }
     }
     if (!have) {
         std::cerr << "usage: " << argv[0] << " [--euler | --leapfrog]\n";

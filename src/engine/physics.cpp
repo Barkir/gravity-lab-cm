@@ -6,6 +6,7 @@
 #include <iostream>
 #include <random>
 
+
 static constexpr float COLLISION_OFFSET = 10.f;
 using namespace HUIENGINE;
 using namespace PHYSICALGOVNO;
@@ -81,6 +82,94 @@ void PhysicsEngine::spawnParticles(int N, double radius, ::sf::Color clr) {
         particles->push_back(particle);
     }
     ON_DEBUG(std::cout << "SPAWNED " << N << " PARTICLES\n");
+}
+
+double PhysicsEngine::calculateParticlesRK3(double dt) {
+    size_t particles_sz = particles->size();
+    ON_DEBUG(std::cout << "SIZE = " << particles_sz << "\n");
+
+    auto computeAccelerations = [&]() {
+        std::vector<Vector> accelerations(particles_sz, Vector(0, 0));
+
+        for (size_t particleToChange = 0; particleToChange < particles_sz; ++particleToChange) {
+            Vector accelerationSum(0, 0);
+            auto c = (*particles)[particleToChange];
+            for (size_t particle = 0; particle < particles_sz; ++particle) {
+                if (particleToChange == particle) continue;
+                auto p = (*particles)[particle];
+                accelerationSum += square_length_law_acceleration(c, p);
+            }
+            accelerations[particleToChange] = accelerationSum;
+        }
+        return accelerations;
+    };
+
+    // u_n
+    std::vector<Vector> orig_pos(particles_sz);
+    std::vector<Vector> orig_speed(particles_sz);
+
+    // k1
+    std::vector<Vector> k1_pos(particles_sz);
+    std::vector<Vector> k1_speed(particles_sz);
+    // k2
+    std::vector<Vector> k2_pos(particles_sz); 
+    std::vector<Vector> k2_speed(particles_sz);
+    // k3
+    std::vector<Vector> k3_pos(particles_sz); 
+    std::vector<Vector> k3_speed(particles_sz);
+
+
+    // copy particles to orig pos
+    for (size_t particle = 0; particle < particles_sz; ++particle) {
+        auto p = (*particles)[particle];
+        orig_pos[particle] = p.getPos();
+        orig_speed[particle] = p.getSpeed();
+    }
+
+    // compute accelerations (f(t, u))
+    auto accelerations = computeAccelerations();
+
+    // stage 1
+    for (size_t i = 0; i < particles_sz; ++i) {
+        auto speed_k1 = accelerations[i] * dt;
+        auto pos_k1 = orig_speed[i] * dt;
+    
+        k1_speed[i] = speed_k1;
+        k1_pos[i] = pos_k1;
+    }
+
+    // stage 2
+    for (size_t i = 0; i < particles_sz; ++i) {
+        (*particles)[i].setPos(orig_pos[i] + k1_pos[i] * 0.5);
+    }    
+
+    auto acc_k2 = computeAccelerations();
+    for (size_t i = 0; i < particles_sz; ++i) {
+        Vector trial = orig_speed[i] + k1_speed[i] * 0.5;
+        k2_speed[i] = acc_k2[i] * dt;
+        k2_pos[i] = trial * dt;
+    }
+    // stage 3
+
+    for (size_t i = 0; i < particles_sz; ++i) {
+        (*particles)[i].setPos(orig_pos[i] - k1_pos[i] + k2_pos[i] * 2);
+    }    
+
+    auto acc_k3 = computeAccelerations();
+    for (size_t i = 0; i < particles_sz; ++i) {
+        Vector trial = orig_speed[i] - k1_speed[i] + k2_speed[i] * 2;
+        k3_speed[i] = acc_k3[i] * dt;
+        k3_pos[i] = trial * dt;
+    }
+
+    for (size_t i = 0; i < particles_sz; ++i) {
+        Vector new_pos = orig_pos[i] + (k1_pos[i] + k2_pos[i] * 4.0 + k3_pos[i]) * (1.0 / 6.0);
+        Vector new_vel = orig_speed[i] + (k1_speed[i] + k2_speed[i] * 4.0 + k3_speed[i]) * (1.0 / 6.0);
+
+        (*particles)[i].setPos(std::move(new_pos));
+        (*particles)[i].setSpeed(new_vel);
+    }
+    return 0;
 }
 
 double PhysicsEngine::calculateParticlesLeapfrog(double dt) {

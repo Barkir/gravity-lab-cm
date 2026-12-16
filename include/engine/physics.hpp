@@ -17,10 +17,12 @@ public: // constructors
     explicit PhysicsEngine(std::unique_ptr<std::vector<CircleParticle>> particles) : particles(std::move(particles)) {}
 
 public: // methods
-    
+
+    double calculateParticlesRK3(double dt);
     double calculateParticlesLeapfrog(double dt);
     double calculateParticlesDefault(double dt);
     double calculateParticlesBarnesHut();  
+    double calculateParticlesImplicitMidPoint(double dt);
     void spawnParticles(int N, double radius, ::sf::Color clr);
     void spawnParticle(const CircleParticle& particle);
 public: // getters && setters

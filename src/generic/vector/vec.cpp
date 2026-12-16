@@ -68,6 +68,19 @@ Vector HUIGOVNO::operator*(const Vector& vec, float num) {
     return vec2;
 }
 
+Vector HUIGOVNO::operator/(const Vector& vec, float num) {
+    Vector vec2 = vec;
+    vec2 /= num;
+    return vec2;
+}
+
+Vector HUIGOVNO::operator/(Vector&& vec, float num) {
+    Vector vec2 = vec;
+    vec2 /= num;
+    return vec2;
+}
+
+
 Vector HUIGOVNO::operator*(Vector&& vec, float num) {
     Vector vec2 = vec;
     vec2 *= num;

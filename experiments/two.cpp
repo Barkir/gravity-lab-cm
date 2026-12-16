@@ -60,7 +60,7 @@ int main(void) {
         omega * distance * m1 / totalMass
     ));
 
-    // engine.spawnParticles(200, 5, sf::Color::Blue);
+    engine.spawnParticles(200, 5, sf::Color::Blue);
     engine.spawnParticle(one);
     engine.spawnParticle(two);
     engine.setMheight(WINDOW_HEIGHT);
