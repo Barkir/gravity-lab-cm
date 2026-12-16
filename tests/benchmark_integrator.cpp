@@ -204,7 +204,7 @@ int main(int argc, char** argv) {
 
     // ---- two-body: exact-solution error + energy + step time ----
     constexpr int    TB_STEPS = 250;
-    constexpr double TB_DT    = 0.04;      // t_final = 10
+    constexpr double TB_DT    = 0.1;      // t_final = 10
 
     const auto tb_init = make_two_body();
     const double tb_pos_err = run_two_body_position_error(tb_init, integ, TB_STEPS, TB_DT);

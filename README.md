@@ -174,14 +174,14 @@ Run `ctest --test-dir build -L benchmark -V` to see the benchmark output.
 two_body:
   n = 2
   steps = 250
-  dt = 0.04
-  max_pos_error = 2.1331e-05
-  max_pos_error_half_dt = 9.38618e-06
-  p_obs = 1.18434
+  dt = 0.1
+  max_pos_error = 0.00246054
+  max_pos_error_half_dt = 0.000310998
+  p_obs = 2.984
   initial_energy = -0.25
-  max_rel_energy_error = 7.15267e-06
-  final_rel_energy_error = 7.15267e-06
-  avg_step_ms = 0.0138674
+  max_rel_energy_error = 0.000267149
+  final_rel_energy_error = 0.000267149
+  avg_step_ms = 0.0227673
 disk:
   n = 500
   steps = 200
@@ -189,8 +189,7 @@ disk:
   initial_energy = -13840.3
   max_rel_energy_error = 1.11538
   final_rel_energy_error = 0.506734
-  avg_step_ms = 236.289
-
+  avg_step_ms = 228.78
 
 [leapfrog]
 two_body:
